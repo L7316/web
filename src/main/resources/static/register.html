@@ -1,0 +1,143 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>食光外卖 - 用户端登录/注册</title>
+    <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+
+<div class="card">
+    <h1>食光外卖</h1>
+    <p class="subtitle">用户端登录 / 注册（手机号 + 验证码）</p>
+
+    <form id="loginForm" novalidate>
+        <div class="form-item">
+            <label for="phone">手机号</label>
+            <input type="text" id="phone" placeholder="请输入 11 位手机号" maxlength="11" autocomplete="tel">
+            <p class="error-tip" id="phoneError"></p>
+        </div>
+        <div class="form-item">
+            <label for="code">验证码</label>
+            <div class="captcha-group">
+                <input type="text" id="code" placeholder="请输入 6 位验证码" maxlength="6">
+                <button type="button" id="sendCodeBtn" class="captcha-btn">获取验证码</button>
+            </div>
+            <p class="error-tip" id="codeError"></p>
+            <p class="demo-code" id="demoCode" style="display:none;"></p>
+            <p class="hint">本地演示：点击发送后，验证码会显示在下方（真实环境为短信发送）。</p>
+        </div>
+        <button type="submit" class="btn">登录 / 注册</button>
+    </form>
+
+    <p class="switch">管理端入口？<a href="login.html">用户名密码登录</a></p>
+</div>
+
+<script>
+    const loginForm = document.getElementById('loginForm');
+    const phoneInput = document.getElementById('phone');
+    const codeInput = document.getElementById('code');
+    const sendCodeBtn = document.getElementById('sendCodeBtn');
+    const phoneError = document.getElementById('phoneError');
+    const codeError = document.getElementById('codeError');
+    const demoCode = document.getElementById('demoCode');
+
+    function showError(el, msg) {
+        el.textContent = msg;
+        el.style.display = 'block';
+    }
+    function hideError(el) {
+        el.textContent = '';
+        el.style.display = 'none';
+    }
+
+    function validPhone() {
+        const phone = phoneInput.value.trim();
+        return /^1[3-9]\d{9}$/.test(phone);
+    }
+
+    function validate() {
+        let ok = true;
+        if (!validPhone()) {
+            showError(phoneError, '手机号格式不正确');
+            ok = false;
+        } else {
+            hideError(phoneError);
+        }
+        if (codeInput.value.trim() === '') {
+            showError(codeError, '请输入验证码');
+            ok = false;
+        } else {
+            hideError(codeError);
+        }
+        return ok;
+    }
+
+    // 发送验证码 + 60 秒倒计时
+    sendCodeBtn.addEventListener('click', async function () {
+        const phone = phoneInput.value.trim();
+        if (!validPhone()) {
+            showError(phoneError, '手机号格式不正确');
+            return;
+        }
+        hideError(phoneError);
+
+        try {
+            const resp = await fetch('/user/sendCode?phone=' + encodeURIComponent(phone), { method: 'POST' });
+            const result = await resp.json();
+            if (result.code === 1) {
+                // 本地演示：把验证码显示在验证码输入框下方（保留前导零）
+                demoCode.innerHTML = '本地演示验证码 <strong>' + result.data + '</strong>';
+                demoCode.style.display = 'block';
+                // 开始倒计时
+                let left = 60;
+                sendCodeBtn.disabled = true;
+                const timer = setInterval(() => {
+                    left--;
+                    sendCodeBtn.textContent = left + ' 秒后重试';
+                    if (left <= 0) {
+                        clearInterval(timer);
+                        sendCodeBtn.disabled = false;
+                        sendCodeBtn.textContent = '获取验证码';
+                    }
+                }, 1000);
+            } else {
+                alert(result.msg || '发送失败');
+            }
+        } catch (err) {
+            alert('请求失败，请确认后端服务已启动');
+        }
+    });
+
+    // 登录 / 注册
+    loginForm.addEventListener('submit', async function (e) {
+        e.preventDefault();
+        if (!validate()) return;
+
+        try {
+            const resp = await fetch('/user/login', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({
+                    phone: phoneInput.value.trim(),
+                    code: codeInput.value.trim()
+                })
+            });
+            const result = await resp.json();
+
+            if (result.code === 1) {
+                localStorage.setItem('user_token', result.data.token);
+                localStorage.setItem('user_info', JSON.stringify(result.data));
+                alert(result.msg || (result.data.isNewUser ? '欢迎新用户，已自动注册' : '登录成功'));
+            } else {
+                alert(result.msg || '登录失败');
+            }
+        } catch (err) {
+            alert('请求失败，请确认后端服务已启动');
+        }
+    });
+</script>
+
+</body>
+</html>

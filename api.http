@@ -1,0 +1,104 @@
+####################################################################
+#  食光外卖 - 注册登录接口测试（IDEA 可直接点左侧绿色箭头运行）
+#
+#  用法：
+#    1. 先执行 sql/user.sql 建库，再启动 ShiguangWaimaiApplication（端口 8080）
+#    2. 按顺序点每条请求左边的 ▶
+#    3. 第 1 条返回的 token，复制粘贴到下面的 @adminToken
+####################################################################
+
+@host = http://localhost:8080
+
+# 登录成功后把返回的 token 粘到这里（以 eyJ 开头）
+@adminToken = 请替换成登录返回的token
+@userToken = 请替换成用户登录返回的token
+
+
+### 1. 管理端登录 —— 账号密码正确
+# 期望：code=1，返回 token
+POST {{host}}/admin/login
+Content-Type: application/json
+
+{
+  "username": "admin",
+  "password": "123456"
+}
+
+
+### 2. 管理端登录 —— 密码错误
+# 期望：code=0，msg=账号或密码错误
+POST {{host}}/admin/login
+Content-Type: application/json
+
+{
+  "username": "admin",
+  "password": "wrong"
+}
+
+
+### 3. 管理端登录 —— 连续输错密码 5 次触发锁定
+# 期望：第 5 次返回「密码连续错误 5 次，账号已锁定 15 分钟」
+# 之后（15 分钟内）再登录会返回「账号已锁定，请 x 分钟后再试」
+POST {{host}}/admin/login
+Content-Type: application/json
+
+{
+  "username": "admin",
+  "password": "wrong"
+}
+
+
+### 4. 管理端登录 —— 账号被停用
+# 期望：code=0，msg=该账号已被禁用，请联系管理员
+POST {{host}}/admin/login
+Content-Type: application/json
+
+{
+  "username": "disabled",
+  "password": "123456"
+}
+
+
+### 5. 查当前登录人 —— 带令牌
+GET {{host}}/admin/info
+token: {{adminToken}}
+
+
+### 6. 查当前登录人 —— 不带令牌
+# 期望：code=401，msg=登录已失效，请重新登录
+GET {{host}}/admin/info
+
+
+### 7. 新增管理端账号（管理端的「注册」）
+POST {{host}}/admin/employee
+Content-Type: application/json
+token: {{adminToken}}
+
+{
+  "username": "wangwu",
+  "password": "123456",
+  "name": "王五",
+  "phone": "13800000002",
+  "role": "EMPLOYEE"
+}
+
+
+### 8. 用户端发送验证码
+# 期望：code=1；验证码在响应 data 里返回，前端显示在验证码框下方（本地演示）
+POST {{host}}/user/sendCode?phone=13800001111
+
+
+### 9. 用户端登录 —— 用页面下方显示的验证码（第一次自动注册）
+# 期望：code=1，msg=欢迎新用户，已自动注册，isNewUser=true
+POST {{host}}/user/login
+Content-Type: application/json
+
+{
+  "phone": "13800001111",
+  "code": "000000"
+}
+
+
+### 10. 查当前用户 —— 带用户令牌
+GET {{host}}/user/info
+token: {{userToken}}

@@ -1,0 +1,172 @@
+/* =====================================================
+   食光外卖 - 登录/注册 公共样式
+   ===================================================== */
+
+/* 全局基础样式 */
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+body {
+    font-family: "Microsoft YaHei", "PingFang SC", sans-serif;
+    min-height: 100vh;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    /* 主题色：暖橙色渐变，呼应“外卖”的食欲感 */
+    background: linear-gradient(135deg, #ff9a3c 0%, #ff6b35 50%, #ff3d2e 100%);
+}
+
+/* 卡片容器 */
+.card {
+    width: 400px;
+    background: #fff;
+    border-radius: 16px;
+    padding: 40px 36px;
+    box-shadow: 0 12px 40px rgba(0, 0, 0, 0.2);
+}
+
+/* 标题 */
+.card h1 {
+    text-align: center;
+    font-size: 28px;
+    color: #ff6b35;
+    margin-bottom: 6px;
+}
+
+/* 副标题 */
+.card .subtitle {
+    text-align: center;
+    color: #999;
+    font-size: 14px;
+    margin-bottom: 28px;
+}
+
+/* 表单项 */
+.form-item {
+    margin-bottom: 20px;
+}
+
+.form-item label {
+    display: block;
+    margin-bottom: 6px;
+    font-size: 14px;
+    color: #333;
+}
+
+.form-item input {
+    width: 100%;
+    height: 42px;
+    padding: 0 12px;
+    border: 1px solid #ddd;
+    border-radius: 8px;
+    font-size: 14px;
+    outline: none;
+    transition: border-color 0.2s;
+}
+
+.form-item input:focus {
+    border-color: #ff6b35;
+}
+
+/* 验证码输入组：输入框 + 按钮并排 */
+.captcha-group {
+    display: flex;
+    gap: 8px;
+}
+
+.captcha-group input {
+    flex: 1;
+}
+
+.captcha-btn {
+    width: 110px;
+    height: 42px;
+    border: 1px solid #ff6b35;
+    background: #fff;
+    color: #ff6b35;
+    border-radius: 8px;
+    font-size: 14px;
+    cursor: pointer;
+    white-space: nowrap;
+    transition: opacity 0.2s;
+}
+
+.captcha-btn:hover:not(:disabled) {
+    opacity: 0.8;
+}
+
+.captcha-btn:disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
+}
+
+/* 本地演示验证码提示条（浅杏色圆角块，发送后显示在验证码框下方） */
+.demo-code {
+    margin-top: 8px;
+    padding: 8px 12px;
+    background: #F0E4D8;
+    border-radius: 6px;
+    font-size: 14px;
+    color: #6b5a4a;
+    text-align: center;
+}
+
+.demo-code strong {
+    color: #943D2C;
+    letter-spacing: 2px;
+    font-size: 16px;
+}
+
+/* 错误提示文字（默认隐藏，校验失败时显示） */
+.error-tip {
+    display: none;
+    color: #e53935;
+    font-size: 12px;
+    margin-top: 4px;
+}
+
+/* 灰色辅助说明 */
+.hint {
+    color: #bbb;
+    font-size: 12px;
+    margin-top: 6px;
+    text-align: center;
+}
+
+/* 提交按钮 */
+.btn {
+    width: 100%;
+    height: 44px;
+    border: none;
+    border-radius: 8px;
+    background: linear-gradient(135deg, #ff9a3c, #ff6b35);
+    color: #fff;
+    font-size: 16px;
+    letter-spacing: 2px;
+    cursor: pointer;
+    transition: opacity 0.2s;
+}
+
+.btn:hover {
+    opacity: 0.9;
+}
+
+/* 底部跳转链接 */
+.switch {
+    text-align: center;
+    margin-top: 16px;
+    font-size: 14px;
+    color: #666;
+}
+
+.switch a {
+    color: #ff6b35;
+    text-decoration: none;
+}
+
+.switch a:hover {
+    text-decoration: underline;
+}

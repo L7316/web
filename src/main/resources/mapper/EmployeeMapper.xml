@@ -1,0 +1,37 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.shiguang.waimai.mapper.EmployeeMapper">
+
+    <select id="getByUsername" resultType="com.shiguang.waimai.entity.Employee">
+        select * from employee where username = #{username}
+    </select>
+
+    <select id="getById" resultType="com.shiguang.waimai.entity.Employee">
+        select * from employee where id = #{id}
+    </select>
+
+    <insert id="insert" useGeneratedKeys="true" keyProperty="id">
+        insert into employee (username, password, name, phone, role, status, create_time, update_time)
+        values (#{username}, #{password}, #{name}, #{phone}, #{role}, #{status}, now(), now())
+    </insert>
+
+    <update id="update">
+        update employee
+        <set>
+            <if test="password != null and password != ''">password = #{password},</if>
+            <if test="name != null and name != ''">name = #{name},</if>
+            <if test="phone != null">phone = #{phone},</if>
+            <if test="role != null and role != ''">role = #{role},</if>
+            <if test="status != null">status = #{status},</if>
+            update_time = now()
+        </set>
+        where id = #{id}
+    </update>
+
+    <select id="countByUsername" resultType="int">
+        select count(*) from employee
+        where username = #{username}
+        <if test="excludeId != null">and id != #{excludeId}</if>
+    </select>
+</mapper>

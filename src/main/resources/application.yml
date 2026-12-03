@@ -1,0 +1,41 @@
+server:
+  port: 8080
+
+spring:
+  application:
+    name: shiguang-waimai
+  datasource:
+    driver-class-name: com.mysql.cj.jdbc.Driver
+    # 数据库连接地址（数据库名 shiguang_waimai，需先执行 sql/user.sql 建库建表）
+    url: jdbc:mysql://localhost:3306/shiguang_waimai?useUnicode=true&characterEncoding=utf8&serverTimezone=Asia/Shanghai&useSSL=false&allowPublicKeyRetrieval=true
+    # 数据库账号（请改成你自己的）
+    username: root
+    # 数据库密码（请改成你自己的）
+    password: Root@123456
+    hikari:
+      maximum-pool-size: 10
+      minimum-idle: 2
+
+mybatis:
+  # Mapper XML 文件所在位置
+  mapper-locations: classpath:mapper/*.xml
+  # 实体类包名，配置后 XML 中可直接使用别名
+  type-aliases-package: com.shiguang.waimai.entity
+  configuration:
+    # 下划线转驼峰：create_time -> createTime
+    map-underscore-to-camel-case: true
+    # 开发阶段打印 SQL，方便对照控制台
+    log-impl: org.apache.ibatis.logging.stdout.StdOutImpl
+
+# 业务自定义配置
+shiguang:
+  jwt:
+    # 管理端和用户端两把不同密钥：两端令牌互不通用（生产环境请换成随机长字符串）
+    admin-secret: shiguang-waimai-admin-secret-key-2026-please-change-me
+    user-secret: shiguang-waimai-user-secret-key-2026-please-change-me
+    # 令牌有效期 7 天（毫秒）
+    expire: 604800000
+
+logging:
+  level:
+    com.shiguang.waimai: debug
