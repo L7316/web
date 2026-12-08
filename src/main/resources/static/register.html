@@ -86,7 +86,7 @@
         try {
             const resp = await fetch('/user/sendCode?phone=' + encodeURIComponent(phone), { method: 'POST' });
             const result = await resp.json();
-            if (result.code === 1) {
+            if (result.code === 200) {
                 // 本地演示：把验证码显示在验证码输入框下方（保留前导零）
                 demoCode.innerHTML = '本地演示验证码 <strong>' + result.data + '</strong>';
                 demoCode.style.display = 'block';
@@ -126,7 +126,7 @@
             });
             const result = await resp.json();
 
-            if (result.code === 1) {
+            if (result.code === 200) {
                 localStorage.setItem('user_token', result.data.token);
                 localStorage.setItem('user_info', JSON.stringify(result.data));
                 alert(result.msg || (result.data.isNewUser ? '欢迎新用户，已自动注册' : '登录成功'));

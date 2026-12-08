@@ -19,11 +19,11 @@ import org.springframework.web.bind.annotation.RestControllerAdvice;
 @RestControllerAdvice
 public class GlobalExceptionHandler {
 
-    /** 业务异常：直接把消息返回给前端 */
+    /** 业务异常：按异常携带的响应码返回（空用户名 400、密码错 4001、其余 500） */
     @ExceptionHandler(BusinessException.class)
     public Result<Void> handleBusiness(BusinessException e) {
         log.warn("业务异常: {}", e.getMessage());
-        return Result.error(e.getMessage());
+        return Result.error(e.getResultCode(), e.getMessage());
     }
 
     /** 参数校验失败：取出第一条校验消息，比如「手机号格式不正确」 */

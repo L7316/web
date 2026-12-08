@@ -5,6 +5,8 @@
 #    1. 先执行 sql/user.sql 建库，再启动 ShiguangWaimaiApplication（端口 8080）
 #    2. 按顺序点每条请求左边的 ▶
 #    3. 第 1 条返回的 token，复制粘贴到下面的 @adminToken
+#
+#  统一响应码（见 common/ResultCode）：200 成功、400 空用户名、4001 密码错误、401 登录失效、500 其它失败
 ####################################################################
 
 @host = http://localhost:8080
@@ -15,7 +17,7 @@
 
 
 ### 1. 管理端登录 —— 账号密码正确
-# 期望：code=1，返回 token
+# 期望：code=200，返回 token
 POST {{host}}/admin/login
 Content-Type: application/json
 
@@ -25,8 +27,19 @@ Content-Type: application/json
 }
 
 
-### 2. 管理端登录 —— 密码错误
-# 期望：code=0，msg=账号或密码错误
+### 2. 管理端登录 —— 空用户名
+# 期望：code=400，msg=用户名不能为空
+POST {{host}}/admin/login
+Content-Type: application/json
+
+{
+  "username": "",
+  "password": "123456"
+}
+
+
+### 3. 管理端登录 —— 密码错误
+# 期望：code=4001，msg=密码错误
 POST {{host}}/admin/login
 Content-Type: application/json
 
@@ -36,7 +49,7 @@ Content-Type: application/json
 }
 
 
-### 3. 管理端登录 —— 连续输错密码 5 次触发锁定
+### 4. 管理端登录 —— 连续输错密码 5 次触发锁定
 # 期望：第 5 次返回「密码连续错误 5 次，账号已锁定 15 分钟」
 # 之后（15 分钟内）再登录会返回「账号已锁定，请 x 分钟后再试」
 POST {{host}}/admin/login
@@ -48,8 +61,8 @@ Content-Type: application/json
 }
 
 
-### 4. 管理端登录 —— 账号被停用
-# 期望：code=0，msg=该账号已被禁用，请联系管理员
+### 5. 管理端登录 —— 账号被停用
+# 期望：code=500，msg=该账号已被禁用，请联系管理员
 POST {{host}}/admin/login
 Content-Type: application/json
 
@@ -59,17 +72,17 @@ Content-Type: application/json
 }
 
 
-### 5. 查当前登录人 —— 带令牌
+### 6. 查当前登录人 —— 带令牌
 GET {{host}}/admin/info
 token: {{adminToken}}
 
 
-### 6. 查当前登录人 —— 不带令牌
+### 7. 查当前登录人 —— 不带令牌
 # 期望：code=401，msg=登录已失效，请重新登录
 GET {{host}}/admin/info
 
 
-### 7. 新增管理端账号（管理端的「注册」）
+### 8. 新增管理端账号（管理端的「注册」）
 POST {{host}}/admin/employee
 Content-Type: application/json
 token: {{adminToken}}
@@ -83,13 +96,13 @@ token: {{adminToken}}
 }
 
 
-### 8. 用户端发送验证码
-# 期望：code=1；验证码在响应 data 里返回，前端显示在验证码框下方（本地演示）
+### 9. 用户端发送验证码
+# 期望：code=200；验证码在响应 data 里返回，前端显示在验证码框下方（本地演示）
 POST {{host}}/user/sendCode?phone=13800001111
 
 
-### 9. 用户端登录 —— 用页面下方显示的验证码（第一次自动注册）
-# 期望：code=1，msg=欢迎新用户，已自动注册，isNewUser=true
+### 10. 用户端登录 —— 用页面下方显示的验证码（第一次自动注册）
+# 期望：code=200，msg=欢迎新用户，已自动注册，isNewUser=true
 POST {{host}}/user/login
 Content-Type: application/json
 
@@ -99,6 +112,6 @@ Content-Type: application/json
 }
 
 
-### 10. 查当前用户 —— 带用户令牌
+### 11. 查当前用户 —— 带用户令牌
 GET {{host}}/user/info
 token: {{userToken}}

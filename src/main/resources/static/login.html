@@ -78,7 +78,7 @@
             });
             const result = await resp.json();
 
-            if (result.code === 1) {
+            if (result.code === 200) {
                 // 保存令牌，后续请求带上
                 localStorage.setItem('admin_token', result.data.token);
                 localStorage.setItem('admin_info', JSON.stringify(result.data));

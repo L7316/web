@@ -2,6 +2,7 @@ package com.shiguang.waimai.service;
 
 import com.shiguang.waimai.common.BusinessException;
 import com.shiguang.waimai.common.JwtUtil;
+import com.shiguang.waimai.common.ResultCode;
 import com.shiguang.waimai.dto.AdminLoginDTO;
 import com.shiguang.waimai.dto.PasswordDTO;
 import com.shiguang.waimai.entity.Employee;
@@ -50,11 +51,15 @@ public class EmployeeService {
     /**
      * 登录：账号存在 → 密码正确 → 状态正常 → 签发令牌，外加「失败次数限制」这道前置关卡
      *
-     * 注意「账号不存在」和「密码错误」的报错文案完全一样 —— 这是刻意的，
-     * 防止攻击者靠报错差异枚举出哪些账号是真实存在的。
+     * 关键失败对应的响应码（见 {@link ResultCode}）：
+     *   空用户名 → 400；密码错误 → 4001；账号不存在 / 被禁用 / 被锁定 → 500（通用失败）
      */
     public AdminLoginVO login(AdminLoginDTO dto) {
-        String username = dto.getUsername().trim();
+        // 空用户名单独处理：返回业务码 400，方便前端把提示聚焦到用户名输入框
+        String username = dto.getUsername() == null ? null : dto.getUsername().trim();
+        if (!StringUtils.hasText(username)) {
+            throw new BusinessException(ResultCode.EMPTY_USERNAME);
+        }
         long now = System.currentTimeMillis();
 
         // ① 锁定检查：如果账号正处于锁定期，直接拒绝，不往下走
@@ -80,7 +85,7 @@ public class EmployeeService {
             if (justFrozen) {
                 throw new BusinessException("密码连续错误 " + MAX_FAIL + " 次，账号已锁定 15 分钟");
             }
-            throw new BusinessException("账号或密码错误");
+            throw new BusinessException(ResultCode.PASSWORD_ERROR);
         }
 
         // ④ 校验状态：密码对了，但账号可能已被管理员停用
