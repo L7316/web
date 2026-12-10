@@ -4,10 +4,7 @@ import com.shiguang.waimai.common.Result;
 import com.shiguang.waimai.entity.Employee;
 import com.shiguang.waimai.service.EmployeeService;
 import lombok.RequiredArgsConstructor;
-import org.springframework.web.bind.annotation.PostMapping;
-import org.springframework.web.bind.annotation.RequestBody;
-import org.springframework.web.bind.annotation.RequestMapping;
-import org.springframework.web.bind.annotation.RestController;
+import org.springframework.web.bind.annotation.*;
 
 /**
  * 管理端账号创建接口
@@ -40,4 +37,15 @@ public class EmployeeController {
         employeeService.save(employee);
         return Result.success("账号创建成功", null);
     }
+
+    /**
+     * 按编号查询员工账号
+     */
+    @GetMapping("/employee/{id}")
+    public Result<Employee> getById(@PathVariable Long id) {
+        Employee employee = employeeService.getById(id);
+        return Result.success(employee);
+    }
+
 }
+

@@ -115,3 +115,8 @@ Content-Type: application/json
 ### 11. 查当前用户 —— 带用户令牌
 GET {{host}}/user/info
 token: {{userToken}}
+
+@id = 3
+### 12. 查询用户id-按编号查帐号
+GET http://localhost:8080/admin/employee/3
+token: {{userToken}}
