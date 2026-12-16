@@ -34,4 +34,13 @@
         where username = #{username}
         <if test="excludeId != null">and id != #{excludeId}</if>
     </select>
+
+    <select id="list" resultType="com.shiguang.waimai.entity.Employee">
+        select * from employee
+        <where>
+            <if test="name != null and name != ''">name like concat('%', #{name}, '%')</if>
+            <if test="status != null">and status = #{status}</if>
+        </where>
+        order by id
+    </select>
 </mapper>

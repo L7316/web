@@ -16,6 +16,7 @@ import org.springframework.util.StringUtils;
 
 import java.util.ArrayDeque;
 import java.util.Deque;
+import java.util.List;
 import java.util.Map;
 import java.util.concurrent.ConcurrentHashMap;
 
@@ -133,6 +134,19 @@ public class EmployeeService {
             e.setPassword(null);
         }
         return e;
+    }
+
+    /**
+     * 员工列表查询：name 模糊匹配 + status 等值匹配，两个条件都可选。
+     * name 先去掉首尾空白再查询；返回前同样抹掉密码哈希。
+     */
+    public List<Employee> list(String name, Integer status) {
+        String trimmedName = name == null ? null : name.trim();
+        List<Employee> list = employeeMapper.list(trimmedName, status);
+        for (Employee e : list) {
+            e.setPassword(null);
+        }
+        return list;
     }
 
     /**

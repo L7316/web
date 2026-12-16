@@ -3,6 +3,8 @@ package com.shiguang.waimai.mapper;
 import com.shiguang.waimai.entity.Employee;
 import org.apache.ibatis.annotations.Param;
 
+import java.util.List;
+
 /**
  * 员工账号数据访问
  *
@@ -25,4 +27,7 @@ public interface EmployeeMapper {
 
     /** 统计同名账号数量，用于注册时的账号查重 */
     int countByUsername(@Param("username") String username, @Param("excludeId") Long excludeId);
+
+    /** 员工列表查询：name 模糊 + status 等值，两个条件均可选 */
+    List<Employee> list(@Param("name") String name, @Param("status") Integer status);
 }

@@ -6,6 +6,8 @@ import com.shiguang.waimai.service.EmployeeService;
 import lombok.RequiredArgsConstructor;
 import org.springframework.web.bind.annotation.*;
 
+import java.util.List;
+
 /**
  * 管理端账号创建接口
  *
@@ -46,6 +48,26 @@ public class EmployeeController {
         Employee employee = employeeService.getById(id);
         return Result.success(employee);
     }
+
+    /**
+     * 员工列表查询
+     *
+     * name   —— 姓名模糊匹配（可选，非必传）
+     * status —— 状态等值查询（可选，非必传）
+     *
+     * 四种场景：
+     *   都不传 → 查询全部员工
+     *   只传 name → 按姓名模糊匹配
+     *   只传 status → 按状态等值查询
+     *   都传 → 两个条件同时生效
+     */
+    @GetMapping("/employees")
+    public Result<List<Employee>> list(
+            @RequestParam(required = false) String name,
+            @RequestParam(required = false) Integer status) {
+        return Result.success(employeeService.list(name, status));
+    }
+
 
 }
 

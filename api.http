@@ -4,7 +4,7 @@
 #  用法：
 #    1. 先执行 sql/user.sql 建库，再启动 ShiguangWaimaiApplication（端口 8080）
 #    2. 按顺序点每条请求左边的 ▶
-#    3. 第 1 条返回的 token，复制粘贴到下面的 @adminToken
+#    3. 第 1 条返回的 token，复制粘贴到下面的
 #
 #  统一响应码（见 common/ResultCode）：200 成功、400 空用户名、4001 密码错误、401 登录失效、500 其它失败
 ####################################################################
@@ -12,7 +12,7 @@
 @host = http://localhost:8080
 
 # 登录成功后把返回的 token 粘到这里（以 eyJ 开头）
-@adminToken = 请替换成登录返回的token
+@adminToken = eyJhbGciOiJIUzI1NiJ9.eyJuYW1lIjoi6LaF57qn566h55CG5ZGYIiwiaWQiOjEsInR5cGUiOiJhZG1pbiIsInVzZXJuYW1lIjoiYWRtaW4iLCJpYXQiOjE3OTc0Mzg5NzgsImV4cCI6MTc5ODA0Mzc3OH0.0nLg4YcK-qT4PtOuej_15mqtveNSuSubi1Ko7b8fRVA
 @userToken = 请替换成用户登录返回的token
 
 
@@ -119,4 +119,28 @@ token: {{userToken}}
 @id = 3
 ### 12. 查询用户id-按编号查帐号
 GET http://localhost:8080/admin/employee/3
-token: {{userToken}}
+token: {{adminToken}}
+
+
+### 13. 员工列表查询 —— 不传参数，查全部
+# 期望：code=200，data 为全部员工列表（不含 password 字段），按 id 升序
+GET {{host}}/admin/employees
+token: {{adminToken}}
+
+
+### 14. 员工列表查询 —— 只按姓名模糊筛选（含「店长」）
+# 期望：code=200，data 只返回姓名含「店长」的员工（门店店长）
+GET {{host}}/admin/employees?name=店长
+token: {{adminToken}}
+
+
+### 15. 员工列表查询 —— 只按状态筛选（停用 0）
+# 期望：code=200，data 只返回停用账号（已停用账号）
+GET {{host}}/admin/employees?status=0
+token: {{adminToken}}
+
+
+### 16. 员工列表查询 —— 姓名 + 状态同时筛选
+# 期望：code=200，data 返回同时满足两个条件的员工
+GET {{host}}/admin/employees?name=店长&status=1
+token: {{adminToken}}
