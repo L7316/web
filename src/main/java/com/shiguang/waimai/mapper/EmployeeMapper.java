@@ -30,4 +30,7 @@ public interface EmployeeMapper {
 
     /** 员工列表查询：name 模糊 + status 等值，两个条件均可选 */
     List<Employee> list(@Param("name") String name, @Param("status") Integer status);
+
+    /** 批量更新账号状态：停用（status=0）/ 启用（status=1） */
+    int updateStatusBatch(@Param("ids") List<Long> ids, @Param("status") Integer status);
 }

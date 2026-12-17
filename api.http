@@ -144,3 +144,15 @@ token: {{adminToken}}
 # 期望：code=200，data 返回同时满足两个条件的员工
 GET {{host}}/admin/employees?name=店长&status=1
 token: {{adminToken}}
+
+
+### 17. 批量停用员工账号
+# 期望：code=200，msg=操作成功；选中的账号 status 被置为 0
+PUT {{host}}/admin/employee/status
+Content-Type: application/json
+token: {{adminToken}}
+
+{
+  "ids": [2, 3, 4],
+  "status": 0
+}

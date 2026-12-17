@@ -1,8 +1,10 @@
 package com.shiguang.waimai.controller;
 
 import com.shiguang.waimai.common.Result;
+import com.shiguang.waimai.dto.EmployeeStatusDTO;
 import com.shiguang.waimai.entity.Employee;
 import com.shiguang.waimai.service.EmployeeService;
+import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import org.springframework.web.bind.annotation.*;
 
@@ -66,6 +68,21 @@ public class EmployeeController {
             @RequestParam(required = false) String name,
             @RequestParam(required = false) Integer status) {
         return Result.success(employeeService.list(name, status));
+    }
+
+    /**
+     * 批量停用 / 启用员工账号
+     *
+     * 请求体示例（批量停用）：
+     * {
+     *   "ids": [2, 3, 4],
+     *   "status": 0
+     * }
+     */
+    @PutMapping("/employee/status")
+    public Result<Void> updateStatusBatch(@RequestBody @Valid EmployeeStatusDTO dto) {
+        employeeService.updateStatusBatch(dto.getIds(), dto.getStatus());
+        return Result.success("操作成功", null);
     }
 
 

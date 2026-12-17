@@ -45,10 +45,11 @@ public class GlobalExceptionHandler {
         return Result.error("该手机号已注册，请直接登录");
     }
 
-    /** 兜底：任何没预料到的异常 */
+    /** 兜底：任何没预料到的异常。getMessage() 可能为 null（如 NPE），此时回退到异常类名，避免响应里出现难懂的 "null" */
     @ExceptionHandler(Exception.class)
     public Result<Void> handleOther(Exception e) {
         log.error("系统异常", e);
-        return Result.error("服务器开小差了：" + e.getMessage());
+        String detail = e.getMessage() != null ? e.getMessage() : e.getClass().getSimpleName();
+        return Result.error("服务器开小差了：" + detail);
     }
 }

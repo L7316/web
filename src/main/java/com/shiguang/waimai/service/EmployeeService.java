@@ -150,6 +150,19 @@ public class EmployeeService {
     }
 
     /**
+     * 批量修改账号状态：停用（status=0）/ 启用（status=1）
+     *
+     * 前端勾选多行后点「批量停用」，把选中 id 一次性提交。
+     * ids 非空由参数校验兜底，这里只校验状态值是否合法。
+     */
+    public void updateStatusBatch(List<Long> ids, Integer status) {
+        if (status == null || (status != 0 && status != 1)) {
+            throw new BusinessException("状态值不合法");
+        }
+        employeeMapper.updateStatusBatch(ids, status);
+    }
+
+    /**
      * 新增账号（管理端的「注册」）
      *
      * 三个关键动作：查重 → BCrypt 加密 → 数据库唯一索引兜底
